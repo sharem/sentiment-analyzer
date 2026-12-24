@@ -110,11 +110,27 @@ class TestCreateRedditClient:
             "REDDIT_USER_AGENT": "agent",
         })
         mock_reddit = mocker.MagicMock()
+        mock_reddit.read_only = False
         mock_reddit.user.me.side_effect = Exception("auth failed")
         mocker.patch("praw.Reddit", return_value=mock_reddit)
 
         with pytest.raises(Exception, match="auth failed"):
             create_reddit_client()
+
+    def test_accepts_read_only_client(self, mocker):
+        # Real praw.Reddit on purpose: a mock would hide that user.me() raises
+        # ReadOnlyException in read-only mode since PRAW 8.
+        mocker.patch.dict(os.environ, {
+            "REDDIT_CLIENT_ID": "id",
+            "REDDIT_CLIENT_SECRET": "secret",
+            "REDDIT_USER_AGENT": "agent",
+            "praw_check_for_updates": "False",
+        })
+        mocker.patch("socket.socket.connect", side_effect=OSError("no network in tests"))
+
+        result = create_reddit_client()
+
+        assert result.read_only is True
 
 
 class TestMain:
