@@ -66,7 +66,10 @@ def create_reddit_client():
         client_secret=get_required_env("REDDIT_CLIENT_SECRET"),
         user_agent=get_required_env("REDDIT_USER_AGENT"),
     )
-    reddit.user.me()
+    # App-only credentials put PRAW in read-only mode, where user.me() raises
+    # ReadOnlyException since PRAW 8 (it returned None before).
+    if not reddit.read_only:
+        reddit.user.me()
     logger.info("Reddit API connection established")
     return reddit
 
@@ -190,7 +193,7 @@ def main(broker: MessageBroker | None = None, monitor_repo: MonitorRepository | 
 
     except KeyboardInterrupt:
         logger.info("Shutdown requested... exiting gracefully")
-    except praw.exceptions.APIException as e:
+    except praw.exceptions.RedditAPIException as e:
         logger.error(f"Reddit API error: {e}")
     except Exception as e:
         logger.error(f"Unexpected error occurred: {e}")
