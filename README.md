@@ -118,7 +118,7 @@ sentiment-analyzer/
 ### Prerequisites
 
 - Python 3.10+
-- Node.js 18+
+- Node.js 22.23.4+
 - Docker & Docker Compose
 - Reddit API credentials ([create an app](https://www.reddit.com/prefs/apps))
 

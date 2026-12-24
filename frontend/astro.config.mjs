@@ -18,7 +18,6 @@ function getConfig() {
     integrations: [react()],
     vite: {
       server: {
-        host: true,
         proxy: {
           '/api': {
             target: backendUrl,
